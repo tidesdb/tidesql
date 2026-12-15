@@ -79,8 +79,8 @@ static inline void tdb_memalloc_sysvar_set(void *var_ptr, const char *value)
 
 /* The TideSQL plugin's own version, reported through tidesdb_version / _version_hex and the
    maria_declare_plugin block.  Distinct from the vendored library version (TIDESDB_VERSION). */
-#define TIDESQL_VERSION_STR "5.2.1"
-#define TIDESQL_VERSION_HEX 0x50201
+#define TIDESQL_VERSION_STR "5.3.0"
+#define TIDESQL_VERSION_HEX 0x50300
 
 /* shared compile-time constants (key/row format, spatial, fts, cost model, library defaults) */
 #include "ha_tidesdb_constants.h"
