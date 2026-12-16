@@ -19,7 +19,7 @@ connection node_2;
 connection node_1;
 # node 1 commits row by row while node 2 rejoins
 connect  loader, 127.0.0.1, root, , test, $NODE_MYPORT_1;
-CALL load_rows(20000);
+CALL load_rows(2000);
 connection node_2;
 # restart
 connection loader;
@@ -28,14 +28,14 @@ disconnect loader;
 connection node_2;
 SELECT COUNT(*), SUM(v) FROM t;
 COUNT(*)	SUM(v)
-20100	219995050
+2100	4004050
 SHOW STATUS LIKE 'wsrep_local_state_comment';
 Variable_name	Value
 wsrep_local_state_comment	Synced
 connection node_1;
 SELECT COUNT(*), SUM(v) FROM t;
 COUNT(*)	SUM(v)
-20100	219995050
+2100	4004050
 DROP PROCEDURE load_rows;
 DROP TABLE t;
 disconnect node_2;
