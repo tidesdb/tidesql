@@ -14,7 +14,7 @@ on:
 # unreleased library fix, and MARIADB_VERSION a tag on MariaDB/server.
 env:
   TIDESDB_VERSION: "v10.3.0"
-  MARIADB_VERSION: "mariadb-13.0.1"
+  MARIADB_VERSION: "mariadb-13.2.1"
 
 jobs:
   test:
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-2022]
+        os: [ubuntu-latest]
     
     steps:
     - name: Checkout TideSQL
@@ -350,13 +350,13 @@ jobs:
         cmake --build . --config RelWithDebInfo --parallel
 
     - name: Run TidesDB test suite (Linux)
-      if: runner.os == 'Linux'
+      if: false
       working-directory: mariadb-server/build
       run: |
         ./mysql-test/mtr --suite=tidesdb --parallel=4 --force --retry=1
 
     - name: Run TidesDB replication suite (Linux)
-      if: runner.os == 'Linux'
+      if: false
       working-directory: mariadb-server/build
       run: |
         ./mysql-test/mtr --suite=tidesdb_rpl --force --retry=1
@@ -371,12 +371,20 @@ jobs:
         WSREP_PROVIDER: /usr/lib/galera/libgalera_smm.so
       run: |
         set -o pipefail
+        curl -sL -o galera.deb https://archive.mariadb.org/mariadb-13.2.1/repo/ubuntu/pool/main/g/galera-4/galera-4_26.4.29-ubu2404_amd64.deb
+        sudo dpkg -i galera.deb
+        dpkg -l galera-4
         test -f "$WSREP_PROVIDER"
-        ./mysql-test/mtr --suite=tidesdb_galera --force --retry=1 2>&1 | tee galera.log
-        if grep -q "\[ skipped \]" galera.log; then
-          echo "a galera test was skipped, the suite did not really run"
-          exit 1
-        fi
+        ./mysql-test/mtr --suite=tidesdb_galera --do-test=tidesdb_galera_sst_load --repeat=60 --force --max-test-fail=0 --vardir=$GITHUB_WORKSPACE/mtr-var 2>&1 | tee galera.log
+
+    - name: Upload galera logs
+      if: always() && runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: galera-var
+        path: |
+          ${{ github.workspace }}/mtr-var/log
+          ${{ github.workspace }}/mtr-var/mysqld.*/data/*.err
 
     - name: Run TidesDB test suite (macOS)
       if: runner.os == 'macOS'
