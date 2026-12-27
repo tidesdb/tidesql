@@ -15,7 +15,7 @@ only by editing plugin source carries no compatibility guarantee.
 
 Each TideSQL release links exactly one TidesDB release and stores data in that
 library's on-disk format. TideSQL 5.x links TidesDB v10.x.x and writes the v10
-format line; 5.3.0 is pinned to TidesDB v10.3.0. The plugin version and the library version keep their own
+format line; 5.3.1 is pinned to TidesDB v10.3.1. The plugin version and the library version keep their own
 cadence, so the pairing is recorded here and surfaced at runtime through the
 `tidesdb_version` status variable for the plugin and `tidesdb_library_version`
 for the linked library.
@@ -61,6 +61,7 @@ format line.
 | 5.2.0   | 10.2.1          | 10             | any TideSQL linking format 10 |
 | 5.2.1   | 10.2.1          | 10             | any TideSQL linking format 10 |
 | 5.3.0   | 10.3.0          | 10             | any TideSQL linking format 10 |
+| 5.3.1   | 10.3.1          | 10             | any TideSQL linking format 10 |
 
 - **TideSQL 5.0.0 opens the v10 format line** by linking TidesDB v10.x.x. It
   reads only the v10 format, so a database created by an earlier release line
@@ -95,6 +96,10 @@ format line.
   It still builds against v10.2.0 or later, and pins v10.3.0 for that
   release's fixes to the manifest, compaction and the value log and for its
   faster scans.
+- **TideSQL 5.3.1 is pinned to TidesDB v10.3.1.** It keeps format 10 and
+  the options, and pins v10.3.1, which applies each commit into the memtable
+  its log record went to so a commit that meets a memtable rotation is
+  recovered after a restart.
 
 Add a row per release. A release that moves none of the columns still gets a
 row, because "unchanged" is the answer an operator is looking for.
